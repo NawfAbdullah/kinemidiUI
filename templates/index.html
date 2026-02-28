@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XMusic - Dance to Music Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">🎵 XMusic</h1>
+                <p class="subtitle">Generate music from dance videos</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section card">
+                <h2>Upload Video</h2>
+                <div class="upload-area" id="uploadArea">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3>Drop video here or click to upload</h3>
+                    <p>Supported formats: MP4, AVI, MOV, MKV</p>
+                    <p class="file-size-info">Max size: 500MB</p>
+                    <input type="file" id="videoInput" accept=".mp4,.avi,.mov,.mkv,.flv,.wmv" hidden>
+                </div>
+                <div id="uploadedFile" class="uploaded-file hidden">
+                    <p><strong>Selected:</strong> <span id="filename"></span></p>
+                    <button class="btn btn-secondary" id="changeVideo">Change Video</button>
+                </div>
+            </section>
+
+            <!-- Parameters Section -->
+            <section class="parameters-section card">
+                <h2>Generation Parameters</h2>
+                
+                <div class="parameter-group">
+                    <label for="temperature">
+                        Temperature: <span id="tempValue">1.2</span>
+                    </label>
+                    <input type="range" id="temperature" min="0.1" max="2.0" step="0.1" value="1.2">
+                    <small>Controls randomness (0.1=consistent, 2.0=very random)</small>
+                </div>
+
+                <div class="parameter-group">
+                    <label for="topK">
+                        Top-K: <span id="topKValue">100</span>
+                    </label>
+                    <input type="range" id="topK" min="10" max="150" step="10" value="100">
+                    <small>Controls diversity (10-30=consistent, 50-150=diverse)</small>
+                </div>
+
+                <div class="parameter-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="postProcess" checked>
+                        <span>Apply Post-Processing</span>
+                    </label>
+                    <small>Improves music quality and coherence</small>
+                </div>
+
+                <button class="btn btn-primary" id="generateBtn" disabled>
+                    <span class="btn-text">Generate Music</span>
+                </button>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section card hidden" id="progressSection">
+                <h2>Generation Progress</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">Initializing...</p>
+                </div>
+                <div class="status-info">
+                    <p id="statusInfo"></p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section card hidden" id="resultsSection">
+                <h2>✓ Generation Complete!</h2>
+                
+                <!-- Video and Audio Playback -->
+                <div class="playback-container">
+                    <div class="video-container">
+                        <h3>Original Video</h3>
+                        <video id="videoPlayer" controls width="100%">
+                            <source id="videoSource" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+
+                    <div class="audio-container">
+                        <h3>Generated Music</h3>
+                        <audio id="audioPlayer" controls style="width: 100%;">
+                            <source id="audioSource" type="audio/wav">
+                            Your browser does not support the audio element.
+                        </audio>
+                        <div class="audio-controls">
+                            <button class="btn btn-secondary" id="syncPlayBtn">
+                                🔄 Play Together (Sync)
+                            </button>
+                            <button class="btn btn-secondary" id="downloadBtn">
+                                ⬇️ Download WAV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Display -->
+                <div class="info-box">
+                    <h3>Generation Details</h3>
+                    <table class="details-table">
+                        <tr>
+                            <td>Temperature</td>
+                            <td id="infoTemp"></td>
+                        </tr>
+                        <tr>
+                            <td>Top-K</td>
+                            <td id="infoTopK"></td>
+                        </tr>
+                        <tr>
+                            <td>Generated At</td>
+                            <td id="infoTime"></td>
+                        </tr>
+                        <tr>
+                            <td>Job ID</td>
+                            <td id="infoJobId" class="monospace"></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <button class="btn btn-primary" id="generateAnotherBtn">
+                    Generate Another
+                </button>
+            </section>
+
+            <!-- History Section -->
+            <section class="history-section card hidden" id="historySection">
+                <h2>Recent Generations</h2>
+                <div class="history-list" id="historyList">
+                    <p>No generation history yet.</p>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section card hidden" id="errorSection">
+                <h2>⚠️ Error</h2>
+                <p id="errorMessage"></p>
+                <button class="btn btn-secondary" id="dismissErrorBtn">Dismiss</button>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>XMusic © 2025 | Dance to Music Generation</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
