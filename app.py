@@ -9,8 +9,8 @@ from flask import Flask, render_template, request, jsonify, send_file
 from werkzeug.utils import secure_filename
 import threading
 
-from src.inference import DanceToMusicInference, MusicPostprocessor
-from src.audio_video_utils import sync_audio_video_lengths
+from src.audio_video_utils import sync_audio_video_lengths, process_video_with_generated_audio
+# Heavy imports deferred to avoid startup issues with PyTorch
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -41,75 +41,66 @@ def allowed_file(filename):
 
 
 def generate_music_task(job_id, video_path, model_path, config_path, params):
-    """Background task for music generation"""
+    """Background task for music generation using complete pipeline"""
     try:
+        # Import here to avoid startup issues
+        from generate_complete import CompleteGenerationPipeline
+        
         generation_jobs[job_id]['status'] = 'processing'
         generation_jobs[job_id]['progress'] = 0
         
         logger.info(f"Starting generation for job {job_id}")
-        generation_jobs[job_id]['progress'] = 10
         
-        # Initialize inference
-        generator = DanceToMusicInference(model_path, config_path)
+        # Create pipeline (with background synthesis)
+        pipeline = CompleteGenerationPipeline(model_path, config_path)
         
         logger.info(f"Generating music from video: {video_path}")
-        generation_jobs[job_id]['progress'] = 30
+        generation_jobs[job_id]['progress'] = 10
         
-        # Generate music (MIDI first)
-        midi = generator.generate_from_video(
-            str(video_path),
-            save_path=None,
+        # Generate complete music (melody + arrangement + synthesis + background)
+        results = pipeline.generate_complete_music(
+            video_path=str(video_path),
+            output_dir=str(OUTPUT_FOLDER),
+            arrangement_style='balanced',
+            drum_pattern='pop_4_4',
+            tempo=120,
             temperature=params['temperature'],
-            top_k=params['top_k']
+            top_k=params['top_k'],
+            post_process=params.get('post_process', True),
+            apply_advanced_audio=True,
+            sync_with_video=True,
+            add_background=True,
+            background_style='default'
         )
         
-        generation_jobs[job_id]['progress'] = 60
+        generation_jobs[job_id]['progress'] = 85
         
-        # Post-process
-        if params.get('post_process', True):
-            logger.info("Applying post-processing")
-            midi = MusicPostprocessor.apply_all(midi)
+        # Get the final audio file
+        final_audio = results.get('final_audio')
+        if not final_audio or not Path(final_audio).exists():
+            raise Exception("Audio generation failed")
         
-        generation_jobs[job_id]['progress'] = 80
+        logger.info(f"✓ Audio generated: {final_audio}")
+        generation_jobs[job_id]['wav_path'] = final_audio
+        generation_jobs[job_id]['wav_filename'] = Path(final_audio).name
         
-        # Save MIDI
-        midi_path = OUTPUT_FOLDER / f"{job_id}_music.mid"
-        midi.write(str(midi_path))
-        logger.info(f"Saved MIDI to {midi_path}")
-        
-        # Convert to WAV
-        wav_path = OUTPUT_FOLDER / f"{job_id}_music.wav"
-        logger.info(f"Converting to audio: {wav_path}")
+        # ========== MERGE AUDIO WITH VIDEO ==========
+        logger.info("Merging generated audio with video...")
+        generation_jobs[job_id]['progress'] = 90
         
         try:
-            from midi_player import MIDIAudioConverter
-            converter = MIDIAudioConverter()
-            if converter.midi_to_audio_synthetic(str(midi_path), str(wav_path)):
-                logger.info(f"✓ Audio file saved: {wav_path}")
-                generation_jobs[job_id]['wav_path'] = str(wav_path)
-                generation_jobs[job_id]['wav_filename'] = f"{job_id}_music.wav"
-                
-                # Sync audio and video lengths
-                logger.info("Synchronizing audio and video lengths...")
-                try:
-                    sync_wav_path = OUTPUT_FOLDER / f"{job_id}_music_synced.wav"
-                    if sync_audio_video_lengths(str(video_path), str(wav_path), str(sync_wav_path)):
-                        # Replace the original wav with the synced one
-                        import shutil
-                        shutil.move(str(sync_wav_path), str(wav_path))
-                        logger.info(f"✓ Audio synchronized with video length")
-                    else:
-                        logger.warning("Failed to synchronize audio and video, using original audio")
-                except Exception as sync_error:
-                    logger.warning(f"Audio/video sync failed: {sync_error}, using original audio")
-                
+            final_video_path = OUTPUT_FOLDER / f"{job_id}_with_music.mp4"
+            
+            if process_video_with_generated_audio(str(video_path), final_audio, str(final_video_path)):
+                logger.info(f"✓ Video with audio created: {final_video_path}")
+                generation_jobs[job_id]['video_path'] = str(final_video_path)
+                generation_jobs[job_id]['video_filename'] = final_video_path.name
             else:
-                raise Exception("Audio conversion failed")
-        except Exception as e:
-            logger.warning(f"Audio export failed: {e}")
-            generation_jobs[job_id]['error'] = f"Audio conversion failed: {e}"
-            generation_jobs[job_id]['status'] = 'error'
-            return
+                logger.warning("Failed to merge audio with video, but WAV is available")
+                generation_jobs[job_id]['error'] = "Video merge failed, WAV available"
+        except Exception as video_error:
+            logger.warning(f"Video merge error: {video_error}")
+            generation_jobs[job_id]['error'] = f"Video merge failed: {video_error}"
         
         generation_jobs[job_id]['progress'] = 100
         generation_jobs[job_id]['status'] = 'completed'
@@ -227,13 +218,69 @@ def get_status(job_id):
         'error': job.get('error'),
         'created_at': job.get('created_at'),
         'completed_at': job.get('completed_at'),
-        'wav_filename': job.get('wav_filename')
+        'wav_filename': job.get('wav_filename'),
+        'video_filename': job.get('video_filename')
     })
 
 
 @app.route('/api/download/<job_id>')
 def download_audio(job_id):
-    """Download generated audio"""
+    """Download generated audio or video"""
+    if job_id not in generation_jobs:
+        return jsonify({'error': 'Job not found'}), 404
+    
+    job = generation_jobs[job_id]
+    if job['status'] != 'completed':
+        return jsonify({'error': 'Generation not completed'}), 400
+    
+    # Try to download video first (if merged successfully)
+    video_path = job.get('video_path')
+    if video_path and Path(video_path).exists():
+        return send_file(
+            video_path,
+            as_attachment=True,
+            download_name=job.get('video_filename', f"{job_id}_with_music.mp4"),
+            mimetype='video/mp4'
+        )
+    
+    # Fall back to WAV if video not available
+    wav_path = job.get('wav_path')
+    if not wav_path or not Path(wav_path).exists():
+        return jsonify({'error': 'Audio/video file not found'}), 404
+    
+    return send_file(
+        wav_path,
+        as_attachment=True,
+        download_name=f"{job_id}_music.wav",
+        mimetype='audio/wav'
+    )
+
+
+@app.route('/api/download-video/<job_id>')
+def download_video(job_id):
+    """Download video with new audio"""
+    if job_id not in generation_jobs:
+        return jsonify({'error': 'Job not found'}), 404
+    
+    job = generation_jobs[job_id]
+    if job['status'] != 'completed':
+        return jsonify({'error': 'Generation not completed'}), 400
+    
+    video_path = job.get('video_path')
+    if not video_path or not Path(video_path).exists():
+        return jsonify({'error': 'Video file not found'}), 404
+    
+    return send_file(
+        video_path,
+        as_attachment=True,
+        download_name=job.get('video_filename', f"{job_id}_with_music.mp4"),
+        mimetype='video/mp4'
+    )
+
+
+@app.route('/api/download-audio/<job_id>')
+def download_wav(job_id):
+    """Download audio only"""
     if job_id not in generation_jobs:
         return jsonify({'error': 'Job not found'}), 404
     

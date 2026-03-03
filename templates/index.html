@@ -109,11 +109,29 @@
                             <button class="btn btn-secondary" id="syncPlayBtn">
                                 🔄 Play Together (Sync)
                             </button>
-                            <button class="btn btn-secondary" id="downloadBtn">
-                                ⬇️ Download WAV
+                            <button class="btn btn-secondary" id="downloadAudioBtn">
+                                ⬇️ Download Audio (WAV)
                             </button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Download Section -->
+                <div class="download-section">
+                    <h3>📹 Download Options</h3>
+                    <button class="btn btn-primary" id="downloadVideoBtn" style="width: 100%;">
+                        ⬇️ Download Video with Music (MP4)
+                    </button>
+                </div>
+
+                <!-- Final Video Preview -->
+                <div class="final-video-section">
+                    <h3>Final Video with Music</h3>
+                    <video id="finalVideoPlayer" controls width="100%" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
+                        <source id="finalVideoSource" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <p class="info-text" id="finalVideoStatus">Loading video with generated music...</p>
                 </div>
 
                 <!-- Info Display -->

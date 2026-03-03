@@ -4,6 +4,8 @@ import logging
 from pathlib import Path
 from typing import Tuple
 import numpy as np
+import subprocess
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -159,4 +161,133 @@ def sync_audio_video_lengths(video_path: str, audio_path: str, output_audio_path
         
     except Exception as e:
         logger.error(f"Error synchronizing audio and video: {e}")
+        return False
+
+
+def remove_video_audio(video_path: str, output_path: str) -> bool:
+    """
+    Remove audio from video file using ffmpeg.
+    
+    Args:
+        video_path: Path to input video file
+        output_path: Path to save video without audio
+        
+    Returns:
+        True if successful, False otherwise
+    """
+    try:
+        logger.info(f"Removing audio from video: {video_path}")
+        
+        # FFmpeg command to remove audio stream
+        cmd = [
+            'ffmpeg',
+            '-i', video_path,
+            '-c:v', 'copy',  # Copy video codec (no re-encoding)
+            '-an',  # Remove audio
+            '-y',  # Overwrite output file
+            output_path
+        ]
+        
+        # Run ffmpeg with minimal output
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        
+        if result.returncode != 0:
+            logger.error(f"FFmpeg error: {result.stderr}")
+            return False
+        
+        logger.info(f"✓ Audio removed from video: {output_path}")
+        return True
+        
+    except Exception as e:
+        logger.error(f"Error removing video audio: {e}")
+        return False
+
+
+def merge_audio_video(video_path: str, audio_path: str, output_path: str) -> bool:
+    """
+    Merge audio with video file using ffmpeg.
+    
+    Args:
+        video_path: Path to video file (with or without audio)
+        audio_path: Path to audio file (WAV)
+        output_path: Path to save merged video
+        
+    Returns:
+        True if successful, False otherwise
+    """
+    try:
+        logger.info(f"Merging audio with video: {video_path}")
+        logger.info(f"Audio source: {audio_path}")
+        
+        # FFmpeg command to merge audio with video
+        cmd = [
+            'ffmpeg',
+            '-i', video_path,
+            '-i', audio_path,
+            '-c:v', 'copy',  # Copy video codec (no re-encoding)
+            '-c:a', 'aac',   # Audio codec
+            '-map', '0:v:0',  # Use video from first input
+            '-map', '1:a:0',  # Use audio from second input
+            '-shortest',  # Use shortest stream
+            '-y',  # Overwrite output file
+            output_path
+        ]
+        
+        # Run ffmpeg with minimal output
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        
+        if result.returncode != 0:
+            logger.error(f"FFmpeg error: {result.stderr}")
+            return False
+        
+        logger.info(f"✓ Audio merged with video: {output_path}")
+        return True
+        
+    except Exception as e:
+        logger.error(f"Error merging audio with video: {e}")
+        return False
+
+
+def process_video_with_generated_audio(video_path: str, audio_path: str, output_path: str) -> bool:
+    """
+    Remove original video audio and merge with generated audio.
+    
+    Args:
+        video_path: Path to input video file
+        audio_path: Path to generated audio file (WAV)
+        output_path: Path to save final video
+        
+    Returns:
+        True if successful, False otherwise
+    """
+    try:
+        logger.info("Starting video/audio processing...")
+        
+        # Step 1: Remove existing audio
+        temp_no_audio = str(Path(output_path).parent / f"temp_no_audio_{Path(video_path).stem}.mp4")
+        
+        logger.info("Removing original audio...")
+        if not remove_video_audio(video_path, temp_no_audio):
+            logger.warning("Failed to remove audio, will try merging directly")
+            temp_no_audio = video_path
+        
+        # Step 2: Merge new audio
+        logger.info("Merging generated audio...")
+        if not merge_audio_video(temp_no_audio, audio_path, output_path):
+            logger.error("Failed to merge audio with video")
+            return False
+        
+        # Clean up temp file
+        try:
+            if temp_no_audio != video_path and os.path.exists(temp_no_audio):
+                os.remove(temp_no_audio)
+                logger.info("Cleaned up temporary files")
+        except:
+            pass
+        
+        logger.info(f"✓ Video processing complete: {output_path}")
+        return True
+        
+    except Exception as e:
+        logger.error(f"Error processing video: {e}")
         return False

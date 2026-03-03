@@ -25,7 +25,10 @@ const videoPlayer = document.getElementById('videoPlayer');
 const videoSource = document.getElementById('videoSource');
 const audioPlayer = document.getElementById('audioPlayer');
 const audioSource = document.getElementById('audioSource');
-const downloadBtn = document.getElementById('downloadBtn');
+const finalVideoPlayer = document.getElementById('finalVideoPlayer');
+const finalVideoSource = document.getElementById('finalVideoSource');
+const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+const downloadAudioBtn = document.getElementById('downloadAudioBtn');
 const syncPlayBtn = document.getElementById('syncPlayBtn');
 const generateAnotherBtn = document.getElementById('generateAnotherBtn');
 const errorMessage = document.getElementById('errorMessage');
@@ -49,7 +52,8 @@ topKSlider.addEventListener('input', (e) => {
 });
 
 generateBtn.addEventListener('click', handleGenerate);
-downloadBtn.addEventListener('click', handleDownload);
+downloadVideoBtn.addEventListener('click', handleDownloadVideo);
+downloadAudioBtn.addEventListener('click', handleDownloadAudio);
 syncPlayBtn.addEventListener('click', handleSyncPlay);
 generateAnotherBtn.addEventListener('click', handleGenerateAnother);
 dismissErrorBtn.addEventListener('click', hideError);
@@ -236,8 +240,17 @@ async function showResults(jobData) {
 
     // Set audio source
     if (jobData.wav_filename) {
-        audioSource.src = `/api/download/${currentJobId}`;
+        audioSource.src = `/api/download-audio/${currentJobId}`;
         audioPlayer.load();
+    }
+
+    // Set final video source (video with merged audio)
+    if (jobData.video_filename) {
+        finalVideoSource.src = `/api/download-video/${currentJobId}`;
+        finalVideoPlayer.load();
+        document.getElementById('finalVideoStatus').textContent = '✓ Video with music ready to download!';
+    } else {
+        document.getElementById('finalVideoStatus').textContent = '⚠️ Video merge not available, but audio file is ready';
     }
 
     resultsSection.classList.remove('hidden');
@@ -278,11 +291,23 @@ function handleSyncPlay() {
     };
 }
 
-// Download audio
-function handleDownload() {
+// Download video with new audio
+function handleDownloadVideo() {
+    if (!currentJobId) return;
     const link = document.createElement('a');
-    link.href = `/api/download/${currentJobId}`;
-    link.download = `${currentJobId}_music.wav`;
+    link.href = `/api/download-video/${currentJobId}`;
+    link.download = `generated_music_${currentJobId}.mp4`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Download audio only
+function handleDownloadAudio() {
+    if (!currentJobId) return;
+    const link = document.createElement('a');
+    link.href = `/api/download-audio/${currentJobId}`;
+    link.download = `generated_music_${currentJobId}.wav`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
