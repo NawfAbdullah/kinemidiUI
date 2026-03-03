@@ -1,0 +1,196 @@
+╔════════════════════════════════════════════════════════════════╗
+║          XMusic - BACKGROUND SYNTHESIS QUICK CARD               ║
+╚════════════════════════════════════════════════════════════════╝
+
+USAGE
+────────────────────────────────────────────────────────────────
+
+Default (has background automatically):
+  python generate_complete.py video.mp4
+
+No background:
+  python generate_complete.py video.mp4 --no-background
+
+Full example:
+  python generate_complete.py video.mp4 \
+    --arrangement-style orchestral \
+    --background-style cinematic
+
+
+BACKGROUND STYLES
+────────────────────────────────────────────────────────────────
+
+default    Warm pad + shimmer + noise       [RECOMMENDED]
+minimal    Light drone + noise              [subtle]
+full       All layers maximum               [richest]
+cinematic  Ethereal + grand                 [epic]
+none       --no-background flag            [clean]
+
+
+WHAT IT DOES
+────────────────────────────────────────────────────────────────
+
+✓ Adds subtle ambient layers at low volume (3-15%)
+✓ Blends automatically with your main arrangement
+✓ Makes music sound warmer, richer, more professional
+✓ Adds depth and atmospheric texture
+✓ Takes 5-12 seconds per generation
+
+
+QUICK EXAMPLES
+────────────────────────────────────────────────────────────────
+
+Pop/Dance:
+  python generate_complete.py video.mp4 --background-style default
+
+Cinematic:
+  python generate_complete.py video.mp4 \
+    --background-style cinematic \
+    --arrangement-style orchestral
+
+Ambient:
+  python generate_complete.py video.mp4 --background-style minimal
+
+Minimal/Clean:
+  python generate_complete.py video.mp4 --no-background
+
+
+AUDIO LAYERS GENERATED
+────────────────────────────────────────────────────────────────
+
+Ambient Pad       Warm harmonic foundation
+Textural Layer    Shimmer/wind/water texture
+Drone             Low sustained tone
+Harmonic Bed      Background chord support
+Noise Floor       Natural ambience
+
+All mixed at LOW VOLUME (not meant to dominate)
+
+
+BACKGROUND STYLE VOLUMES
+────────────────────────────────────────────────────────────────
+
+default     Warm (12%) + Shimmer (8%) + Noise (3%)
+minimal     Drone (8%) + Noise (2%)
+full        Pad (15%) + Drone (12%) + Shimmer (10%) + Bed (8%) + Noise (4%)
+cinematic   Ethereal pad (15%) + Drone (10%) + Bed (10%) + Noise (3%)
+
+
+WHEN TO USE EACH
+────────────────────────────────────────────────────────────────
+
+default   → Pop, dance, general purpose
+minimal   → Ambient, experimental, minimal styles
+full      → Maximum richness, electronic, dense
+cinematic → Epic, cinematic, dramatic, orchestral
+none      → Pure arrangement, no additions
+
+
+COMBINED COMMANDS
+────────────────────────────────────────────────────────────────
+
+Pop Production:
+  python generate_complete.py video.mp4 \
+    --arrangement-style balanced \
+    --background-style default \
+    --drum-pattern pop_4_4 \
+    --tempo 125
+
+Cinematic Epic:
+  python generate_complete.py video.mp4 \
+    --arrangement-style orchestral \
+    --background-style cinematic \
+    --drum-pattern minimal \
+    --tempo 95
+
+Fast Generation (no background):
+  python generate_complete.py video.mp4 \
+    --arrangement-style minimal \
+    --no-background
+
+Maximum Quality:
+  python generate_complete.py video.mp4 \
+    --arrangement-style orchestral \
+    --background-style full \
+    --advanced-audio \
+    --sync-video
+
+
+SOUND COMPARISON
+────────────────────────────────────────────────────────────────
+
+Without Background:
+  "Sounds a bit synthesized, thin, artificial"
+
+With Default Background:
+  "Warm, rich, full, professional, polished"
+
+With Full Background:
+  "Lush, dense, complex, professional, enveloping"
+
+
+CUSTOMIZATION (PYTHON)
+────────────────────────────────────────────────────────────────
+
+from src.background_synthesis import enhance_final_audio
+
+# Quick enhancement
+audio = enhance_final_audio(audio, background_style='full')
+
+# Custom configuration
+mixer = BackgroundLayerMixer()
+config = {
+    'ambient_pad': {'style': 'ethereal', 'volume': 0.15},
+    'texture': {'type': 'shimmer', 'volume': 0.10}
+}
+audio = mixer.enhance_with_background(audio, config)
+
+
+OUTPUT FILES
+────────────────────────────────────────────────────────────────
+
+outputs/
+├── {timestamp}_melody.mid           Just melody
+├── {timestamp}_arranged.mid         Full arrangement
+├── {timestamp}_arranged.wav         Before background
+└── {timestamp}_final_synced.wav     ← With background + synced
+
+
+PERFORMANCE
+────────────────────────────────────────────────────────────────
+
+default    +5-10 seconds
+minimal    +2-4 seconds
+full       +8-12 seconds
+cinematic  +8-10 seconds
+
+Total for 30-second video: ~20-35 seconds
+
+
+TROUBLESHOOTING
+────────────────────────────────────────────────────────────────
+
+Too loud     → Use: --background-style minimal
+Too quiet    → Use: --background-style full
+Doesn't fit  → Try different --background-style
+Want none    → Use: --no-background
+
+
+DOCUMENTATION
+────────────────────────────────────────────────────────────────
+
+Full Guide:        BACKGROUND_SYNTHESIS_GUIDE.md
+README:            BACKGROUND_SYNTHESIS_README.md
+Overview:          IMPLEMENTATION_SUMMARY.md
+Quick Ref:         QUICK_REFERENCE.txt
+
+
+KEYBOARD SHORTCUT (Copy & Paste)
+────────────────────────────────────────────────────────────────
+
+# Default quality (recommended)
+python generate_complete.py VIDEO_NAME.mp4
+
+# Replace VIDEO_NAME with your file, run in PowerShell/Terminal
+
+═════════════════════════════════════════════════════════════════

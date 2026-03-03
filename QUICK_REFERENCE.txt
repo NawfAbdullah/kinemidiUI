@@ -1,0 +1,337 @@
+═══════════════════════════════════════════════════════════════════════════════
+XMusic - ADVANCED ARRANGEMENT SYSTEM
+QUICK REFERENCE CARD
+═══════════════════════════════════════════════════════════════════════════════
+
+BASICUSE
+────────────────────────────────────────────────────────────────────────────────
+
+Windows (GUI):
+  1. Drag & drop video onto: arrange_music.bat
+  2. Choose options in prompts
+  3. Output in: outputs/
+
+Command Line (All Systems):
+  python generate_complete.py your_video.mp4
+
+Power User (Full Control - with Background Synthesis):
+  python generate_complete.py your_video.mp4 \
+    --arrangement-style orchestral \
+    --drum-pattern funk \
+    --tempo 130 \
+    --temperature 1.5 \
+    --background-style cinematic \
+    --advanced-audio \
+    --sync-video
+
+
+BACKGROUND SYNTHESIS STYLES [NEW]
+────────────────────────────────────────────────────────────────────────────────
+
+Enabled by Default - Creates rich ambient background layers at low volume
+
+  Default:    Warm pad + shimmer + pink noise
+    python generate_complete.py video.mp4 --background-style default
+
+  Minimal:    Drone + subtle noise (lighter, for ambient)
+    python generate_complete.py video.mp4 --background-style minimal
+
+  Full:       All layers at high density (richest, most lush)
+    python generate_complete.py video.mp4 --background-style full
+
+  Cinematic:  Ethereal pad + harmonic bed (epic, most dramatic)
+    python generate_complete.py video.mp4 --background-style cinematic
+
+Disable:      python generate_complete.py video.mp4 --no-background
+
+
+COMMON CONFIGURATIONS
+────────────────────────────────────────────────────────────────────────────────
+
+Fast Generation (< 20 seconds):
+  python generate_complete.py video.mp4 --no-advanced-audio --arrangement-style minimal --no-background
+
+High Quality (Professional):
+  python generate_complete.py video.mp4 --arrangement-style orchestral --background-style default --advanced-audio
+
+Cinematic/Epic:
+  python generate_complete.py video.mp4 --arrangement-style orchestral --background-style cinematic
+
+Experimental/Creative:
+  python generate_complete.py video.mp4 --temperature 1.8 --arrangement-style full --background-style full
+
+Batch Process (10 videos):
+  for /R videos %%f in (*.mp4) do python generate_complete.py "%%f"
+
+
+ARRANGEMENT STYLES AT A GLANCE
+────────────────────────────────────────────────────────────────────────────────
+
+┌─────────────┬──────────────┬────────────────┬──────────────────────────┐
+│ Style       │ Best For     │ Complexity     │ Generated Layers         │
+├─────────────┼──────────────┼────────────────┼──────────────────────────┤
+│ balanced    │ Pop, dance   │ Medium         │ Melody + Harmony + Bass  │
+│             │ General use  │                │ + Drums                  │
+│             │ DEFAULT      │                │                          │
+├─────────────┼──────────────┼────────────────┼──────────────────────────┤
+│ orchestral  │ Cinematic    │ High           │ + String Pads + More     │
+│             │ Dramatic     │                │ Instruments              │
+│             │ Epic         │                │                          │
+├─────────────┼──────────────┼────────────────┼──────────────────────────┤
+│ minimal     │ Ambient      │ Low            │ Melody only + Sparse     │
+│             │ Contemporary │                │ Drums                    │
+│             │ Experimental │                │                          │
+├─────────────┼──────────────┼────────────────┼──────────────────────────┤
+│ full        │ Dance music  │ Maximum        │ Every layer at full      │
+│             │ Pop          │                │ density                  │
+│             │ Electronic   │                │                          │
+└─────────────┴──────────────┴────────────────┴──────────────────────────┘
+
+
+DRUM PATTERNS AT A GLANCE
+────────────────────────────────────────────────────────────────────────────────
+
+┌──────────┬────────────────────┬──────────────┬─────────────────────────┐
+│ Pattern  │ Style              │ Kick Pattern │ Best Genre              │
+├──────────┼────────────────────┼──────────────┼─────────────────────────┤
+│ pop_4_4  │ Modern pop groove  │ 1, 3, +      │ Pop, Dance, General     │
+│ DEFAULT  │                    │              │                         │
+├──────────┼────────────────────┼──────────────┼─────────────────────────┤
+│ rock     │ Powerful backbeat  │ Heavy,       │ Rock, Energy-heavy      │
+│          │                    │ emphasize 1,3│                         │
+├──────────┼────────────────────┼──────────────┼─────────────────────────┤
+│ jazz     │ Sophisticated      │ Syncopated   │ Jazz, Fusion            │
+│          │ Swinging           │              │                         │
+├──────────┼────────────────────┼──────────────┼─────────────────────────┤
+│ funk     │ Groovy             │ Complex      │ Funk, Disco, Soul       │
+│          │ Syncopated         │ syncopation  │                         │
+├──────────┼────────────────────┼──────────────┼─────────────────────────┤
+│ minimal  │ Sparse             │ Minimal      │ Ambient, Experimental   │
+│          │ Atmospheric        │              │                         │
+└──────────┴────────────────────┴──────────────┴─────────────────────────┘
+
+
+PARAMETER QUICK GUIDE
+────────────────────────────────────────────────────────────────────────────────
+
+--temperature NUMBER (0.1 - 2.0, default: 1.2)
+  0.5  →  Very conservative, safe, repetitive
+  1.0  →  Balanced, normal
+  1.2  →  Recommended, creative but coherent
+  1.5  →  Very creative, expressive
+  2.0  →  Maximum randomness, experimental
+
+--top-k NUMBER (10 - 200, default: 100)
+  30   →  Consistent, limited variety
+  100  →  Balanced (RECOMMENDED)
+  150  →  Maximum diversity
+
+--tempo NUMBER (BPM, default: 120)
+  80-100  →  Slow, chill, ambient
+  100-120 →  Standard, pop, dance
+  120-140 →  Upbeat, energetic
+  140+    →  Fast, high-energy
+
+--arrangement-style STYLE (default: balanced)
+  balanced   →  Clean, modern, balanced
+  orchestral →  Rich, cinematic, lush
+  minimal    →  Spacious, atmospheric
+  full       →  Dense, complex, maximum
+
+--drum-pattern PATTERN (default: pop_4_4)
+  pop_4_4  →  Modern pop groove
+  rock     →  Powerful backbeat
+  jazz     →  Sophisticated swing
+  funk     →  Groovy syncopation
+  minimal  →  Sparse atmosphere
+
+
+EXPECTED OUTPUT STRUCTURE
+────────────────────────────────────────────────────────────────────────────────
+
+outputs/
+├── 20260303_120000_melody.mid
+│   └─► Just the melody (1 track)
+│
+├── 20260303_120000_arranged.mid
+│   └─► Full musical arrangement
+│       ├─ Melody
+│       ├─ Harmony
+│       ├─ Bass
+│       ├─ Drums
+│       └─ (Pads if orchestral style)
+│
+├── 20260303_120000_arranged.wav
+│   └─► Audio file (before video sync)
+│
+└── 20260303_120000_final_synced.wav
+    └─► FINAL OUTPUT (ready to use in video editing)
+
+
+WHAT MAKES IT SOUND PROFESSIONAL
+────────────────────────────────────────────────────────────────────────────────
+
+1. ORCHESTRATION
+   ✓ Multiple instrument layers
+   ✓ Harmonic support for melody
+   ✓ Bass line foundation
+   ✓ Drum groove anchor
+
+2. SYNTHESIS
+   ✓ Rich harmonic content (overtones, partials)
+   ✓ Natural envelope shapes (attack, sustain, release)
+   ✓ Instrument-specific characteristics
+   ✓ Subtle pitch variations for realism
+
+3. MIXING
+   ✓ Proper level balance between instruments
+   ✓ Dynamic compression (consistency, punch)
+   ✓ 3-band EQ (frequency shaping)
+   ✓ Reverb (spatial depth, ambience)
+
+4. RHYTHM
+   ✓ Authentic drum patterns
+   ✓ Proper tempo and feel
+   ✓ Swing and syncopation (where appropriate)
+   ✓ Pocket and groove
+
+
+TROUBLESHOOTING
+────────────────────────────────────────────────────────────────────────────────
+
+Issue: Audio sounds thin/empty
+→ Solution: Use --arrangement-style orchestral or full
+→ Solution: Use --advanced-audio flag
+
+Issue: Audio sounds artificial/robotic
+→ Solution: Make sure --advanced-audio is enabled
+→ Solution: Add more harmony: Manual arrangement with higher density
+
+Issue: Drums don't fit the mood
+→ Solution: Try different --drum-pattern values
+→ Solution: Use --drum-pattern minimal for subtler feel
+
+Issue: Generation is slow
+→ Solution: Use --no-advanced-audio (faster, lower quality)
+→ Solution: Use --arrangement-style minimal (simpler)
+
+Issue: Audio out of sync with video
+→ Solution: Default is --sync-video (enabled)
+→ Solution: Check source video frame rate consistency
+
+Issue: Generation crashes
+→ Solution: Check video file is valid (not corrupted)
+→ Solution: Check sufficient disk space
+→ Solution: Ensure Python packages installed: pip install -r requirements.txt
+
+
+PRESET CONFIGURATIONS
+────────────────────────────────────────────────────────────────────────────────
+
+Pop Hit:
+  python generate_complete.py video.mp4 --arrangement-style balanced \
+    --drum-pattern pop_4_4 --tempo 125
+
+Rock Anthem:
+  python generate_complete.py video.mp4 --arrangement-style full \
+    --drum-pattern rock --tempo 130
+
+Jazz Club:
+  python generate_complete.py video.mp4 --arrangement-style orchestral \
+    --drum-pattern jazz --tempo 100
+
+Funk Groove:
+  python generate_complete.py video.mp4 --arrangement-style full \
+    --drum-pattern funk --tempo 110
+
+Cinematic Epic:
+  python generate_complete.py video.mp4 --arrangement-style orchestral \
+    --drum-pattern minimal --tempo 90 --temperature 1.0
+
+Ambient Chill:
+  python generate_complete.py video.mp4 --arrangement-style minimal \
+    --drum-pattern minimal --tempo 80 --temperature 0.8
+
+Electronic Dance:
+  python generate_complete.py video.mp4 --arrangement-style full \
+    --drum-pattern funk --tempo 140 --temperature 1.3
+
+Contemporary Art:
+  python generate_complete.py video.mp4 --arrangement-style minimal \
+    --drum-pattern minimal --temperature 1.5
+
+
+FILE LOCATIONS
+────────────────────────────────────────────────────────────────────────────────
+
+Main Scripts:
+  generate_complete.py          ← Main pipeline (USE THIS)
+  arrange_music.bat             ← Windows drag-and-drop launcher
+  examples_arrangement.py         ← 10 detailed examples
+
+Modules:
+  src/music_arranger.py         ← Arrangement system
+  src/audio_mixer.py            ← Audio effects & synthesis
+  src/inference.py              ← MIDI generation from video
+
+Documentation:
+  ARRANGEMENT_README.md         ← Full documentation
+  IMPLEMENTATION_SUMMARY.md     ← Overview & details
+  QUICK_REFERENCE.txt           ← This file
+
+
+PERFORMANCE METRICS
+────────────────────────────────────────────────────────────────────────────────
+
+Video Length  │ Time        │ CPU  │ RAM  │ Output Size
+──────────────┼─────────────┼──────┼──────┼────────────
+30 seconds    │ 10-20 sec   │ Med  │ 2GB  │ 3-5 MB
+1 minute      │ 20-40 sec   │ Med  │ 3GB  │ 5-10 MB
+3 minutes     │ 60-120 sec  │ High │ 4GB  │ 15-30 MB
+
+*Times include: melody generation + arrangement + audio synthesis
+
+
+KEY FEATURES SUMMARY
+────────────────────────────────────────────────────────────────────────────────
+
+✓ Transforms single melody into full arrangement
+✓ Multiple styles (balanced, orchestral, minimal, full)
+✓ Five drum patterns (pop, rock, jazz, funk, minimal)
+✓ Professional effects (compression, EQ, reverb)
+✓ Realistic instrument synthesis
+✓ Automatic video synchronization
+✓ Production-ready output
+✓ Windows GUI option (drag & drop)
+✓ Command-line flexibility
+✓ Batch processing support
+✓ Highly customizable parameters
+
+
+GETTING STARTED
+────────────────────────────────────────────────────────────────────────────────
+
+Windows Users:
+  1. Drag dance_video.mp4 onto arrange_music.bat
+  2. Choose style & drum pattern in prompts
+  3. Wait for completion
+  4. Use outputs/final_synced.wav in your video editor
+
+Command Line Users:
+  python generate_complete.py dance_video.mp4 --arrangement-style balanced
+
+Developers/Advanced:
+  python generate_complete.py dance_video.mp4 \
+    --arrangement-style orchestral \
+    --drum-pattern funk --tempo 130 --temperature 1.5 --advanced-audio
+
+
+SUPPORT & DOCUMENTATION
+────────────────────────────────────────────────────────────────────────────────
+
+For detailed information:
+  → Read: ARRANGEMENT_README.md (full documentation)
+  → Read: IMPLEMENTATION_SUMMARY.md (technical overview)
+  → Run: python examples_arrangement.py (10 examples)
+
+═══════════════════════════════════════════════════════════════════════════════

@@ -3,6 +3,7 @@
 import argparse
 import logging
 from src.inference import DanceToMusicInference, MusicPostprocessor
+from src.audio_video_utils import sync_audio_video_lengths
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -59,8 +60,32 @@ def main():
                 converter = MIDIAudioConverter()
                 if converter.midi_to_audio_synthetic(args.output, args.export_audio):
                     logger.info(f"✓ Audio file saved: {args.export_audio}")
+                    
+                    # Sync audio and video lengths
+                    logger.info("Synchronizing audio and video lengths...")
+                    try:
+                        import tempfile
+                        import shutil
+                        from pathlib import Path
+                        
+                        # Create temp file for synced audio
+                        temp_dir = Path(args.export_audio).parent
+                        temp_sync_path = temp_dir / f"temp_sync_{Path(args.export_audio).name}"
+                        
+                        if sync_audio_video_lengths(args.video_path, args.export_audio, str(temp_sync_path)):
+                            shutil.move(str(temp_sync_path), args.export_audio)
+                            logger.info(f"✓ Audio synchronized with video length")
+                        else:
+                            logger.warning("Failed to synchronize audio and video, using original audio")
+                            # Clean up temp file if it exists
+                            if temp_sync_path.exists():
+                                temp_sync_path.unlink()
+                    except Exception as sync_error:
+                        logger.warning(f"Audio/video sync failed: {sync_error}, using original audio")
+                        
             except Exception as e:
                 logger.warning(f"Audio export failed: {e}")
+        
         
         # Play if requested
         if args.listen:

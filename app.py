@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 import threading
 
 from src.inference import DanceToMusicInference, MusicPostprocessor
+from src.audio_video_utils import sync_audio_video_lengths
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -87,6 +88,21 @@ def generate_music_task(job_id, video_path, model_path, config_path, params):
                 logger.info(f"✓ Audio file saved: {wav_path}")
                 generation_jobs[job_id]['wav_path'] = str(wav_path)
                 generation_jobs[job_id]['wav_filename'] = f"{job_id}_music.wav"
+                
+                # Sync audio and video lengths
+                logger.info("Synchronizing audio and video lengths...")
+                try:
+                    sync_wav_path = OUTPUT_FOLDER / f"{job_id}_music_synced.wav"
+                    if sync_audio_video_lengths(str(video_path), str(wav_path), str(sync_wav_path)):
+                        # Replace the original wav with the synced one
+                        import shutil
+                        shutil.move(str(sync_wav_path), str(wav_path))
+                        logger.info(f"✓ Audio synchronized with video length")
+                    else:
+                        logger.warning("Failed to synchronize audio and video, using original audio")
+                except Exception as sync_error:
+                    logger.warning(f"Audio/video sync failed: {sync_error}, using original audio")
+                
             else:
                 raise Exception("Audio conversion failed")
         except Exception as e:
